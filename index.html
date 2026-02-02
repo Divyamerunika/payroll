@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Payroll Management System</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+}
+
+header {
+    background: #5b8def;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    background: #e9eef8;
+    padding: 10px;
+}
+
+nav button {
+    border: none;
+    padding: 10px 15px;
+    border-radius: 6px;
+    background: #5b8def;
+    color: white;
+    cursor: pointer;
+}
+
+section {
+    display: none;
+    padding: 20px;
+}
+
+.active {
+    display: block;
+}
+
+.card {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.05);
+}
+
+input, select {
+    width: 100%;
+    padding: 8px;
+    margin: 5px 0;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+}
+
+th {
+    background: #f1f4fa;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Payroll Management System</h1>
+    <p>Light Theme | Frontend Only</p>
+</header>
+
+<nav>
+    <button onclick="showSection('employees')">Employees</button>
+    <button onclick="showSection('attendance')">Attendance</button>
+    <button onclick="showSection('salary')">Salary</button>
+</nav>
+
+<!-- EMPLOYEES -->
+<section id="employees" class="active">
+<div class="card">
+<h2>Add Employee</h2>
+<input id="fname" placeholder="First Name">
+<input id="lname" placeholder="Last Name">
+<input id="dept" placeholder="Department">
+<input id="position" placeholder="Position">
+<input id="basicSalary" placeholder="Basic Salary">
+<button onclick="addEmployee()">Add</button>
+</div>
+
+<div class="card">
+<h2>Employee List</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th><th>Name</th><th>Department</th><th>Position</th><th>Salary</th>
+</tr>
+</thead>
+<tbody id="employeeTable"></tbody>
+</table>
+</div>
+</section>
+
+<!-- ATTENDANCE -->
+<section id="attendance">
+<div class="card">
+<h2>Mark Attendance</h2>
+<select id="attEmp"></select>
+<select id="attStatus">
+<option>Present</option>
+<option>Absent</option>
+<option>Leave</option>
+</select>
+<button onclick="markAttendance()">Save</button>
+</div>
+
+<div class="card">
+<h2>Attendance Records</h2>
+<table>
+<thead>
+<tr><th>Employee</th><th>Status</th></tr>
+</thead>
+<tbody id="attendanceTable"></tbody>
+</table>
+</div>
+</section>
+
+<!-- SALARY -->
+<section id="salary">
+<div class="card">
+<h2>Generate Salary</h2>
+<select id="salEmp"></select>
+<input id="allowances" placeholder="Allowances">
+<input id="deductions" placeholder="Deductions">
+<button onclick="generateSalary()">Generate</button>
+</div>
+
+<div class="card">
+<h2>Salary Records</h2>
+<table>
+<thead>
+<tr>
+<th>Employee</th><th>Basic</th><th>Allowances</th><th>Deductions</th><th>Net Salary</th>
+</tr>
+</thead>
+<tbody id="salaryTable"></tbody>
+</table>
+</div>
+</section>
+
+<script>
+let employees = [
+{ id:1, name:'John Doe', dept:'IT', pos:'Developer', salary:40000 },
+{ id:2, name:'Jane Smith', dept:'HR', pos:'Manager', salary:50000 }
+];
+
+let empId = 3;
+let attendance = [];
+let salaries = [];
+
+function showSection(id) {
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+function addEmployee() {
+    employees.push({
+        id: empId++,
+        name: fname.value + ' ' + lname.value,
+        dept: dept.value,
+        pos: position.value,
+        salary: Number(basicSalary.value)
+    });
+    renderEmployees();
+}
+
+function renderEmployees() {
+    employeeTable.innerHTML = '';
+    attEmp.innerHTML = '';
+    salEmp.innerHTML = '';
+    employees.forEach(e => {
+        employeeTable.innerHTML += `
+        <tr>
+            <td>${e.id}</td>
+            <td>${e.name}</td>
+            <td>${e.dept}</td>
+            <td>${e.pos}</td>
+            <td>${e.salary}</td>
+        </tr>`;
+        attEmp.innerHTML += `<option value="${e.id}">${e.name}</option>`;
+        salEmp.innerHTML += `<option value="${e.id}">${e.name}</option>`;
+    });
+}
+
+function markAttendance() {
+    let emp = employees.find(e => e.id == attEmp.value);
+    attendance.push({ name: emp.name, status: attStatus.value });
+    attendanceTable.innerHTML += `<tr><td>${emp.name}</td><td>${attStatus.value}</td></tr>`;
+}
+
+function generateSalary() {
+    let emp = employees.find(e => e.id == salEmp.value);
+    let net = emp.salary + Number(allowances.value) - Number(deductions.value);
+    salaryTable.innerHTML += `
+    <tr>
+        <td>${emp.name}</td>
+        <td>${emp.salary}</td>
+        <td>${allowances.value}</td>
+        <td>${deductions.value}</td>
+        <td>${net}</td>
+    </tr>`;
+}
+
+renderEmployees();
+</script>
+
+</body>
+</html>
